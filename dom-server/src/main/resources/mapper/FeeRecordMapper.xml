@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 寮费记录表 SQL 映射 -->
+<mapper namespace="com.company.housing.mapper.FeeRecordMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="FeeResultMap" type="com.company.housing.entity.FeeRecord">
+        <id     property="id"            column="id"             javaType="String"/>
+        <result property="residentName"  column="resident_name"  javaType="String"/>
+        <result property="dormName"      column="dorm_name"      javaType="String"/>
+        <result property="roomName"      column="room_name"      javaType="String"/>
+        <result property="feeMonth"      column="fee_month"      javaType="String"/>
+        <result property="amount"        column="amount"         javaType="Integer"/>
+        <result property="paymentStatus" column="payment_status" javaType="String"/>
+        <result property="billingRule"   column="billing_rule"   javaType="String"/>
+        <result property="generatedAt"   column="generated_at"   javaType="String"/>
+        <result property="updatedAt"     column="updated_at"     javaType="java.time.LocalDateTime"/>
+    </resultMap>
+
+    <!-- 公共字段列表 -->
+    <sql id="Base_Column_List">
+        id, resident_name, dorm_name, room_name,
+        fee_month, amount, payment_status, billing_rule,
+        generated_at, updated_at
+    </sql>
+
+    <!-- 动态筛选条件 -->
+    <sql id="Filter_Condition">
+        <where>
+            <!-- 入住人姓名模糊匹配 -->
+            <if test="keyword != null and keyword != ''">
+                AND resident_name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <!-- 费用月份精确匹配 -->
+            <if test="feeMonth != null and feeMonth != ''">
+                AND fee_month = #{feeMonth}
+            </if>
+            <!-- 寮 ID 关联 dorm_name 筛选 -->
+            <if test="dormId != null and dormId != ''">
+                AND dorm_name IN (
+                    SELECT name FROM t_dorm WHERE id = #{dormId}
+                )
+            </if>
+            <!-- 支付状态精确匹配 -->
+            <if test="paymentStatus != null and paymentStatus != ''">
+                AND payment_status = #{paymentStatus}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 分页查询寮费记录列表 -->
+    <select id="selectList" resultMap="FeeResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_fee_record
+        <include refid="Filter_Condition"/>
+        ORDER BY fee_month DESC, resident_name ASC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!-- 统计符合条件的寮费记录总数 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM t_fee_record
+        <include refid="Filter_Condition"/>
+    </select>
+
+    <!-- 根据 ID 查询寮费记录详情 -->
+    <select id="selectById" resultMap="FeeResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_fee_record
+        WHERE id = #{id}
+    </select>
+
+    <!-- 新增寮费记录 -->
+    <insert id="insert" parameterType="com.company.housing.entity.FeeRecord">
+        INSERT INTO t_fee_record (
+            id, resident_name, dorm_name, room_name,
+            fee_month, amount, payment_status, billing_rule,
+            generated_at, updated_at
+        ) VALUES (
+            #{id}, #{residentName}, #{dormName}, #{roomName},
+            #{feeMonth}, #{amount}, #{paymentStatus}, #{billingRule},
+            #{generatedAt}, #{updatedAt}
+        )
+    </insert>
+
+    <!-- 批量新增寮费记录 -->
+    <insert id="batchInsert" parameterType="list">
+        INSERT INTO t_fee_record (
+            id, resident_name, dorm_name, room_name,
+            fee_month, amount, payment_status, billing_rule,
+            generated_at, updated_at
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.id}, #{item.residentName}, #{item.dormName}, #{item.roomName},
+                #{item.feeMonth}, #{item.amount}, #{item.paymentStatus}, #{item.billingRule},
+                #{item.generatedAt}, #{item.updatedAt}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 查询全部寮费记录（导出用） -->
+    <select id="selectAll" resultMap="FeeResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_fee_record
+        <include refid="Filter_Condition"/>
+        ORDER BY fee_month DESC, resident_name ASC
+    </select>
+
+    <!-- 统计寮费月度趋势（最近12个月） -->
+    <select id="selectMonthlyTrend" resultType="map">
+        SELECT
+            fee_month AS month,
+            SUM(amount) AS totalAmount
+        FROM t_fee_record
+        WHERE fee_month >= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 12 MONTH), '%Y-%m')
+        GROUP BY fee_month
+        ORDER BY fee_month ASC
+    </select>
+
+    <!-- 按月份汇总寮费总额 -->
+    <select id="sumAmountByMonth" resultType="long">
+        SELECT COALESCE(SUM(amount), 0)
+        FROM t_fee_record
+        WHERE fee_month = #{feeMonth}
+    </select>
+
+</mapper>

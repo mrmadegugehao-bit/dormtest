@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 退寮申请表 SQL 映射 -->
+<mapper namespace="com.company.housing.mapper.CheckoutApplicationMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="CheckoutResultMap" type="com.company.housing.entity.CheckoutApplication">
+        <id     property="id"            column="id"             javaType="String"/>
+        <result property="residentName"  column="resident_name"  javaType="String"/>
+        <result property="roomId"        column="room_id"        javaType="String"/>
+        <result property="roomName"      column="room_name"      javaType="String"/>
+        <result property="dormId"        column="dorm_id"        javaType="String"/>
+        <result property="dormName"      column="dorm_name"      javaType="String"/>
+        <result property="plannedDate"   column="planned_date"   javaType="String"/>
+        <result property="reason"        column="reason"         javaType="String"/>
+        <result property="remarks"       column="remarks"        javaType="String"/>
+        <result property="status"        column="status"         javaType="String"/>
+        <result property="reviewComment" column="review_comment" javaType="String"/>
+        <result property="createdAt"     column="created_at"     javaType="java.time.LocalDateTime"/>
+        <result property="updatedAt"     column="updated_at"     javaType="java.time.LocalDateTime"/>
+    </resultMap>
+
+    <!-- 公共字段列表 -->
+    <sql id="Base_Column_List">
+        id, resident_name, room_id, room_name,
+        dorm_id, dorm_name, planned_date, reason, remarks,
+        status, review_comment, created_at, updated_at
+    </sql>
+
+    <!-- 动态筛选条件 -->
+    <sql id="Filter_Condition">
+        <where>
+            <!-- 退寮人姓名模糊匹配 -->
+            <if test="keyword != null and keyword != ''">
+                AND resident_name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <!-- 申请状态精确匹配 -->
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <!-- 日期范围筛选（按计划退寮日期） -->
+            <if test="startDate != null and startDate != ''">
+                AND planned_date &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND planned_date &lt;= #{endDate}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 分页查询退寮申请列表 -->
+    <select id="selectList" resultMap="CheckoutResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_checkout_application
+        <include refid="Filter_Condition"/>
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!-- 统计符合条件的退寮申请总数 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM t_checkout_application
+        <include refid="Filter_Condition"/>
+    </select>
+
+    <!-- 根据 ID 查询退寮申请详情 -->
+    <select id="selectById" resultMap="CheckoutResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_checkout_application
+        WHERE id = #{id}
+    </select>
+
+    <!-- 新增退寮申请（初始状态 PENDING） -->
+    <insert id="insert" parameterType="com.company.housing.entity.CheckoutApplication">
+        INSERT INTO t_checkout_application (
+            id, resident_name, room_id, room_name,
+            dorm_id, dorm_name, planned_date, reason, remarks,
+            status, review_comment, created_at, updated_at
+        ) VALUES (
+            #{id}, #{residentName}, #{roomId}, #{roomName},
+            #{dormId}, #{dormName}, #{plannedDate}, #{reason}, #{remarks},
+            #{status}, #{reviewComment}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <!-- 更新退寮申请状态 -->
+    <update id="updateStatus">
+        UPDATE t_checkout_application
+        <set>
+            status = #{status},
+            review_comment = #{reviewComment},
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 统计指定状态的退寮申请数量 -->
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*)
+        FROM t_checkout_application
+        WHERE status = #{status}
+    </select>
+
+</mapper>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 用户表 SQL 映射 -->
+<mapper namespace="com.company.housing.mapper.UserMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="UserResultMap" type="com.company.housing.entity.User">
+        <id     property="id"        column="id"        javaType="String"/>
+        <result property="username"  column="username"  javaType="String"/>
+        <result property="password"  column="password"  javaType="String"/>
+        <result property="name"      column="name"      javaType="String"/>
+        <result property="role"      column="role"      javaType="String"/>
+        <result property="avatar"    column="avatar"    javaType="String"/>
+        <result property="createdAt" column="created_at" javaType="java.time.LocalDateTime"/>
+        <result property="updatedAt" column="updated_at" javaType="java.time.LocalDateTime"/>
+    </resultMap>
+
+    <!-- 公共字段列表 -->
+    <sql id="Base_Column_List">
+        id, username, password, name, role, avatar,
+        created_at, updated_at
+    </sql>
+
+    <!-- 根据用户名查询用户 -->
+    <select id="selectByUsername" resultMap="UserResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_user
+        WHERE username = #{username}
+    </select>
+
+    <!-- 根据 ID 查询用户 -->
+    <select id="selectById" resultMap="UserResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_user
+        WHERE id = #{id}
+    </select>
+
+    <!-- 新增用户 -->
+    <insert id="insert" parameterType="com.company.housing.entity.User">
+        INSERT INTO t_user (
+            id, username, password, name, role, avatar,
+            created_at, updated_at
+        ) VALUES (
+            #{id}, #{username}, #{password}, #{name}, #{role}, #{avatar},
+            #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+</mapper>

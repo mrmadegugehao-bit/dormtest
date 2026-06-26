@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 部屋表 SQL 映射 -->
+<mapper namespace="com.company.housing.mapper.RoomMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="RoomResultMap" type="com.company.housing.entity.Room">
+        <id     property="id"            column="id"             javaType="String"/>
+        <result property="dormId"        column="dorm_id"        javaType="String"/>
+        <result property="dormName"      column="dorm_name"      javaType="String"/>
+        <result property="name"          column="name"           javaType="String"/>
+        <result property="area"          column="area"           javaType="Double"/>
+        <result property="capacity"      column="capacity"       javaType="Integer"/>
+        <result property="occupiedCount" column="occupied_count" javaType="Integer"/>
+        <result property="status"        column="status"         javaType="String"/>
+        <result property="type"          column="type"           javaType="String"/>
+        <result property="remark"        column="remark"         javaType="String"/>
+        <result property="createdAt"     column="created_at"     javaType="java.time.LocalDateTime"/>
+        <result property="updatedAt"     column="updated_at"     javaType="java.time.LocalDateTime"/>
+    </resultMap>
+
+    <!-- 公共字段列表 -->
+    <sql id="Base_Column_List">
+        id, dorm_id, dorm_name, name, area, capacity,
+        occupied_count, status, type, remark,
+        created_at, updated_at
+    </sql>
+
+    <!-- 动态筛选条件 -->
+    <sql id="Filter_Condition">
+        <where>
+            <!-- 部屋名/寮名/备注模糊匹配 -->
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    name      LIKE CONCAT('%', #{keyword}, '%')
+                    OR dorm_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR remark   LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <!-- 所属寮 ID 精确匹配 -->
+            <if test="dormId != null and dormId != ''">
+                AND dorm_id = #{dormId}
+            </if>
+            <!-- 定员筛选 -->
+            <if test="capacity != null">
+                AND capacity = #{capacity}
+            </if>
+            <!-- 房态筛选 -->
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 分页查询部屋列表 -->
+    <select id="selectList" resultMap="RoomResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_room
+        <include refid="Filter_Condition"/>
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!-- 统计符合条件的部屋总数 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM t_room
+        <include refid="Filter_Condition"/>
+    </select>
+
+    <!-- 根据 ID 查询部屋详情 -->
+    <select id="selectById" resultMap="RoomResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_room
+        WHERE id = #{id}
+    </select>
+
+    <!-- 新增部屋 -->
+    <insert id="insert" parameterType="com.company.housing.entity.Room">
+        INSERT INTO t_room (
+            id, dorm_id, dorm_name, name, area, capacity,
+            occupied_count, status, type, remark,
+            created_at, updated_at
+        ) VALUES (
+            #{id}, #{dormId}, #{dormName}, #{name}, #{area}, #{capacity},
+            #{occupiedCount}, #{status}, #{type}, #{remark},
+            #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <!-- 更新部屋信息（动态更新非空字段） -->
+    <update id="update" parameterType="com.company.housing.entity.Room">
+        UPDATE t_room
+        <set>
+            <if test="dormId != null and dormId != ''">
+                dorm_id = #{dormId},
+            </if>
+            <if test="dormName != null and dormName != ''">
+                dorm_name = #{dormName},
+            </if>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="area != null">
+                area = #{area},
+            </if>
+            <if test="capacity != null">
+                capacity = #{capacity},
+            </if>
+            <if test="occupiedCount != null">
+                occupied_count = #{occupiedCount},
+            </if>
+            <if test="status != null and status != ''">
+                status = #{status},
+            </if>
+            <if test="type != null and type != ''">
+                type = #{type},
+            </if>
+            <if test="remark != null">
+                remark = #{remark},
+            </if>
+            updated_at = #{updatedAt}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除部屋 -->
+    <delete id="deleteById">
+        DELETE FROM t_room WHERE id = #{id}
+    </delete>
+
+    <!-- 根据寮 ID 查询全部部屋列表（不分页） -->
+    <select id="selectListByDormId" resultMap="RoomResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_room
+        WHERE dorm_id = #{dormId}
+        ORDER BY name ASC
+    </select>
+
+    <!-- 根据房态统计部屋数量 -->
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*)
+        FROM t_room
+        WHERE status = #{status}
+    </select>
+
+</mapper>

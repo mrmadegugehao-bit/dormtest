@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 角色表 SQL 映射 -->
+<mapper namespace="com.company.housing.mapper.RoleMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="RoleResultMap" type="com.company.housing.entity.Role">
+        <id     property="id"          column="id"          javaType="String"/>
+        <result property="name"        column="name"        javaType="String"/>
+        <result property="permissions" column="permissions" javaType="String"/>
+        <result property="description" column="description" javaType="String"/>
+        <result property="createdAt"   column="created_at"  javaType="java.time.LocalDateTime"/>
+        <result property="updatedAt"   column="updated_at"  javaType="java.time.LocalDateTime"/>
+    </resultMap>
+
+    <!-- 公共字段列表 -->
+    <sql id="Base_Column_List">
+        id, name, permissions, description, created_at, updated_at
+    </sql>
+
+    <!-- 查询全部角色列表 -->
+    <select id="selectAll" resultMap="RoleResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_role
+        ORDER BY name ASC
+    </select>
+
+    <!-- 根据 ID 查询角色 -->
+    <select id="selectById" resultMap="RoleResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_role
+        WHERE id = #{id}
+    </select>
+
+    <!-- 更新角色权限 -->
+    <update id="updatePermissions">
+        UPDATE t_role
+        SET permissions = #{permissions},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

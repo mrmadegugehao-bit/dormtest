@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 入寮申请表 SQL 映射 -->
+<mapper namespace="com.company.housing.mapper.CheckinApplicationMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="CheckinResultMap" type="com.company.housing.entity.CheckinApplication">
+        <id     property="id"               column="id"                javaType="String"/>
+        <result property="applicantName"    column="applicant_name"    javaType="String"/>
+        <result property="applicantType"    column="applicant_type"    javaType="String"/>
+        <result property="gender"           column="gender"            javaType="String"/>
+        <result property="preferredDormId"  column="preferred_dorm_id" javaType="String"/>
+        <result property="preferredDormName" column="preferred_dorm_name" javaType="String"/>
+        <result property="preferredDate"    column="preferred_date"    javaType="String"/>
+        <result property="status"           column="status"            javaType="String"/>
+        <result property="assignedRoomId"   column="assigned_room_id"  javaType="String"/>
+        <result property="assignedRoomName" column="assigned_room_name" javaType="String"/>
+        <result property="remarks"          column="remarks"           javaType="String"/>
+        <result property="reviewComment"    column="review_comment"    javaType="String"/>
+        <result property="createdAt"        column="created_at"        javaType="java.time.LocalDateTime"/>
+        <result property="updatedAt"        column="updated_at"        javaType="java.time.LocalDateTime"/>
+    </resultMap>
+
+    <!-- 公共字段列表 -->
+    <sql id="Base_Column_List">
+        id, applicant_name, applicant_type, gender,
+        preferred_dorm_id, preferred_dorm_name, preferred_date,
+        status, assigned_room_id, assigned_room_name,
+        remarks, review_comment, created_at, updated_at
+    </sql>
+
+    <!-- 动态筛选条件 -->
+    <sql id="Filter_Condition">
+        <where>
+            <!-- 申请人姓名模糊匹配 -->
+            <if test="keyword != null and keyword != ''">
+                AND applicant_name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <!-- 申请状态精确匹配 -->
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <!-- 日期范围筛选（按希望入住日期） -->
+            <if test="startDate != null and startDate != ''">
+                AND preferred_date &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND preferred_date &lt;= #{endDate}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 分页查询入寮申请列表 -->
+    <select id="selectList" resultMap="CheckinResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_checkin_application
+        <include refid="Filter_Condition"/>
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!-- 统计符合条件的入寮申请总数 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM t_checkin_application
+        <include refid="Filter_Condition"/>
+    </select>
+
+    <!-- 根据 ID 查询入寮申请详情 -->
+    <select id="selectById" resultMap="CheckinResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM t_checkin_application
+        WHERE id = #{id}
+    </select>
+
+    <!-- 新增入寮申请（初始状态 PENDING） -->
+    <insert id="insert" parameterType="com.company.housing.entity.CheckinApplication">
+        INSERT INTO t_checkin_application (
+            id, applicant_name, applicant_type, gender,
+            preferred_dorm_id, preferred_dorm_name, preferred_date,
+            status, assigned_room_id, assigned_room_name,
+            remarks, review_comment, created_at, updated_at
+        ) VALUES (
+            #{id}, #{applicantName}, #{applicantType}, #{gender},
+            #{preferredDormId}, #{preferredDormName}, #{preferredDate},
+            #{status}, #{assignedRoomId}, #{assignedRoomName},
+            #{remarks}, #{reviewComment}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <!-- 更新入寮申请状态 -->
+    <update id="updateStatus">
+        UPDATE t_checkin_application
+        <set>
+            status = #{status},
+            review_comment = #{reviewComment},
+            updated_at = NOW(),
+            <if test="assignedRoomId != null and assignedRoomId != ''">
+                assigned_room_id = #{assignedRoomId},
+            </if>
+            <if test="assignedRoomName != null and assignedRoomName != ''">
+                assigned_room_name = #{assignedRoomName},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 统计指定状态的入寮申请数量 -->
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*)
+        FROM t_checkin_application
+        WHERE status = #{status}
+    </select>
+
+</mapper>

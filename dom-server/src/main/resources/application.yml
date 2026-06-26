@@ -1,0 +1,42 @@
+# ==========================================
+# 会社寮管理システム - アプリケーション設定
+# ==========================================
+
+server:
+  port: 8080
+
+spring:
+  # 数据源配置 - MySQL
+  datasource:
+    url: jdbc:mysql://localhost:3306/dormitory_db?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Tokyo&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # Redis 配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+# MyBatis 配置
+mybatis:
+  # 下划线转驼峰
+  map-underscore-to-camel-case: true
+  # Mapper XML 文件位置
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类包路径（type-aliases）
+  type-aliases-package: com.company.housing.entity
+
+# JWT 配置
+jwt:
+  # JWT 签名密钥
+  secret: dormitory-secret-key-2026
+  # 令牌过期时间（毫秒），默认 7 天
+  expiration: 604800000
+
+# 日志配置
+logging:
+  level:
+    com.company.housing: debug
+    com.company.housing.mapper: debug

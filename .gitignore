@@ -1,0 +1,33 @@
+# --- Node 前端 (dom-dev) ---
+dom-dev/node_modules/
+dom-dev/dist/
+dom-dev/dev-dist/
+
+# --- Java 后端 (dom-server) ---
+dom-server/target/
+dom-server/*.jar
+dom-server/*.war
+dom-server/logs/
+
+# --- IDE & Editor ---
+.idea/
+*.iml
+.vscode/
+.vs/
+*.swp
+*.swo
+*~
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+*.log
+
+# --- Environment ---
+.env
+.env.local
+.env.*.local
+
+# --- Claude / AI ---
+.claude/
+.trae/
